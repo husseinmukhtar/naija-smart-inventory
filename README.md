@@ -1,6 +1,6 @@
-# NaijaStock
+# ShopMarket
 
-NaijaStock is an MVP for Nigerian SMEs to manage inventory, record POS sales and expenses, and reconcile those records against imported bank statements. It uses NGN and the `Africa/Lagos` timezone.
+ShopMarket is an MVP for Nigerian SMEs to manage inventory, record POS sales and expenses, and reconcile those records against imported bank statements. It uses NGN and the `Africa/Lagos` timezone.
 
 > **Payment integrity:** A recorded sale is pending verification by default. It becomes bank-confirmed only when a positive bank-statement transaction is matched to it. Automatic matching requires one unique exact payment reference; amount-only matches are never automatic.
 

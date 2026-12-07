@@ -36,7 +36,7 @@ export default function LoginPage() {
     <main className="auth-bg">
       <section className="auth-card">
         <div className="brand" style={{ padding: 0, marginBottom: 28 }}>
-          <span className="brand-mark"><Boxes size={19} /></span> NaijaStock
+          <span className="brand-mark"><Boxes size={19} /></span> ShopMarket
         </div>
         <p className="eyebrow">{register ? "Start your workspace" : "Welcome back"}</p>
         <h1 className="page-title" style={{ fontSize: 24, marginTop: 8 }}>
@@ -77,7 +77,7 @@ export default function LoginPage() {
           </button>
         </form>
         <p className="mt-5 text-center text-xs text-slate-500">
-          {register ? "Already registered?" : "New to NaijaStock?"}{" "}
+          {register ? "Already registered?" : "New to ShopMarket?"}{" "}
           <button className="font-bold text-emerald-700 hover:underline" onClick={() => { setRegister(!register); setError(""); }}>
             {register ? "Sign in" : "Create an account"}
           </button>

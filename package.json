@@ -1,5 +1,5 @@
 {
-  "name": "naijastock",
+  "name": "shopmarket",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -18,6 +18,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.2",
+    "dotenv": "^18.0.10",
     "lucide-react": "^0.468.0",
     "next": "^16.5.0",
     "pg": "^8.16.3",

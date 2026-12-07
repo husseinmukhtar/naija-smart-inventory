@@ -17,7 +17,7 @@ async function main() {
       memberships: {
         create: {
           role: "OWNER",
-          business: { create: { name: "NaijaStock Demo Store", phone: "+234 800 000 0000" } },
+          business: { create: { name: "ShopMarket Demo Store", phone: "+234 800 000 0000" } },
         },
       },
     },

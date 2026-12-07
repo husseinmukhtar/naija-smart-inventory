@@ -285,7 +285,7 @@ export default function Home() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Boxes size={19} /></span> NaijaStock</div>
+        <div className="brand"><span className="brand-mark"><Boxes size={19} /></span> ShopMarket</div>
         <div className="business-chip">
           <div className="nav-label mb-1">Business workspace</div>
           <div className="truncate text-sm font-bold">{dashboard.business.name}</div>
@@ -573,7 +573,7 @@ export default function Home() {
             </table></div>
           </section>}
 
-          <div className="mt-6 flex items-center justify-between text-[10px] text-slate-400"><span>NaijaStock · Nigerian Naira (NGN) · Africa/Lagos</span><span>Financial estimates are not bank balances.</span></div>
+          <div className="mt-6 flex items-center justify-between text-[10px] text-slate-400"><span>ShopMarket · Nigerian Naira (NGN) · Africa/Lagos</span><span>Financial estimates are not bank balances.</span></div>
         </main>
       </div>
 
