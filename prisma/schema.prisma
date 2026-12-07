@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  CASHIER
+  ACCOUNTANT
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  POS
+  OTHER
+}
+
+enum SaleStatus {
+  PENDING
+  PARTIALLY_PAID
+  CONFIRMED
+  DISPUTED
+  REFUNDED
+}
+
+enum BankSource {
+  CSV_STATEMENT
+  AUTHORIZED_PROVIDER
+  SANDBOX
+}
+
+enum MatchMethod {
+  REFERENCE
+  MANUAL_REVIEW
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  memberships  Membership[]
+  sessions     Session[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Business {
+  id               String        @id @default(cuid())
+  name             String
+  phone            String?
+  timezone         String        @default("Africa/Lagos")
+  currency         String        @default("NGN")
+  memberships      Membership[]
+  products         Product[]
+  stockMovements   StockMovement[]
+  sales            Sale[]
+  bankTransactions BankTransaction[]
+  expenses         Expense[]
+  auditLogs        AuditLog[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model Membership {
+  id         String   @id @default(cuid())
+  userId     String
+  businessId String
+  role       Role     @default(CASHIER)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, businessId])
+  @@index([businessId, role])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  businessId  String
+  name        String
+  sku         String
+  category    String
+  barcode     String?
+  costPrice   Decimal  @db.Decimal(14, 2)
+  sellingPrice Decimal @db.Decimal(14, 2)
+  stock       Int      @default(0)
+  lowStockAt  Int      @default(5)
+  active      Boolean  @default(true)
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  saleItems   SaleItem[]
+  movements   StockMovement[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([businessId, sku])
+  @@index([businessId, name])
+}
+
+model StockMovement {
+  id         String   @id @default(cuid())
+  businessId String
+  productId  String
+  quantity   Int
+  reason     String
+  reference  String?
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([businessId, createdAt])
+  @@index([productId, createdAt])
+}
+
+model Sale {
+  id              String       @id @default(cuid())
+  businessId      String
+  reference       String       @unique
+  total           Decimal      @db.Decimal(14, 2)
+  paymentMethod   PaymentMethod
+  status          SaleStatus   @default(PENDING)
+  customerName    String?
+  recordedBy      String
+  business        Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  items           SaleItem[]
+  matches         ReconciliationMatch[]
+  createdAt       DateTime     @default(now())
+
+  @@index([businessId, createdAt])
+  @@index([businessId, status])
+}
+
+model SaleItem {
+  id             String  @id @default(cuid())
+  saleId         String
+  productId      String
+  quantity       Int
+  unitPrice      Decimal @db.Decimal(14, 2)
+  unitCost       Decimal @db.Decimal(14, 2)
+  sale           Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product        Product @relation(fields: [productId], references: [id])
+}
+
+model BankTransaction {
+  id           String       @id @default(cuid())
+  businessId   String
+  externalId   String
+  source       BankSource
+  transactionDate DateTime
+  description  String
+  reference    String?
+  amount       Decimal      @db.Decimal(14, 2)
+  currency     String       @default("NGN")
+  business     Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  match        ReconciliationMatch?
+  createdAt    DateTime     @default(now())
+
+  @@unique([businessId, externalId])
+  @@index([businessId, transactionDate])
+}
+
+model ReconciliationMatch {
+  id                  String           @id @default(cuid())
+  saleId              String
+  bankTransactionId   String           @unique
+  amount              Decimal          @db.Decimal(14, 2)
+  method              MatchMethod
+  matchedBy           String
+  sale                Sale             @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  bankTransaction     BankTransaction  @relation(fields: [bankTransactionId], references: [id], onDelete: Cascade)
+  createdAt           DateTime         @default(now())
+
+  @@index([saleId])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  businessId  String
+  description String
+  category    String
+  amount      Decimal  @db.Decimal(14, 2)
+  receiptUrl  String?
+  recordedBy  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([businessId, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  businessId String
+  actorId    String
+  action     String
+  entityType String
+  entityId   String?
+  details    Json
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([businessId, createdAt])
+}
+
+model AuthLimit {
+  id        String   @id
+  attempts  Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@index([updatedAt])
+}
